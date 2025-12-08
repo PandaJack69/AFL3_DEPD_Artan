@@ -1,6 +1,6 @@
 import 'package:depd_mvvm_2025/view/app_router.dart';
 import 'package:flutter/material.dart';
-// import 'package:google_fonts/google_fonts.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:depd_mvvm_2025/shared/style.dart';
@@ -29,7 +29,7 @@ class MyApp extends StatelessWidget {
           primaryColor: Style.blue800,
           scaffoldBackgroundColor: Style.grey50,
           
-          // textTheme: GoogleFonts.poppinsTextTheme(),
+          textTheme: GoogleFonts.poppinsTextTheme(),
           elevatedButtonTheme: ElevatedButtonThemeData(
             style: ButtonStyle(
               backgroundColor: WidgetStateProperty.all<Color>(Style.blue800),
