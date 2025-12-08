@@ -17,6 +17,11 @@ class HomeViewModel with ChangeNotifier {
     notifyListeners();
   }
 
+  ApiResponse<List<InternationalCost>> _internationalCostList = ApiResponse.notStarted();
+  ApiResponse<List<InternationalCost>> get internationalCostList => _internationalCostList;
+  ApiResponse<List<Country>> _countryList = ApiResponse.notStarted();
+  ApiResponse<List<Country>> get countryList => _countryList;
+
   // Ambil daftar provinsi
   Future getProvinceList() async {
     if (provinceList.status == Status.completed) return;
@@ -130,5 +135,52 @@ class HomeViewModel with ChangeNotifier {
           setCostList(ApiResponse.error(error.toString()));
           setLoading(false);
         });
+  }
+
+  void checkInternationalShipmentCost(
+    String originId,
+    String destinationId, // ID Negara
+    int weight,
+    String courier,
+  ) async {
+    // Set status loading khusus list internasional
+    _internationalCostList = ApiResponse.loading();
+    // Set loading global (untuk overlay hitam jika pakai)
+    isLoading = true;
+    notifyListeners();
+
+    try {
+      // Panggil Repository
+      final response = await _homeRepo.checkInternationalCost(
+        originId,
+        destinationId,
+        weight,
+        courier,
+      );
+
+      // Jika sukses, masukkan data ke state
+      _internationalCostList = ApiResponse.completed(response);
+    } catch (e) {
+      // Jika error, masukkan pesan error
+      _internationalCostList = ApiResponse.error(e.toString());
+    } finally {
+      // Matikan loading global
+      isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  void getCountryList({String? query}) async {
+    _countryList = ApiResponse.loading();
+    notifyListeners();
+
+    try {
+      // Kirim query ke repository
+      final response = await _homeRepo.fetchCountryList(keyword: query);
+      _countryList = ApiResponse.completed(response);
+    } catch (e) {
+      _countryList = ApiResponse.error(e.toString());
+    }
+    notifyListeners();
   }
 }

@@ -5,6 +5,39 @@ import 'package:depd_mvvm_2025/model/model.dart';
 class HomeRepository {
   // NetworkApiServices hanya perlu 1 instance sehingga tidak perlu ganti service selama aplikasi berjalan
   final _apiServices = NetworkApiServices();
+  Future<List<InternationalCost>> checkInternationalCost(
+    String origin, // ID Kota Asal (Indonesia)
+    String destination, // ID Negara Tujuan (Country ID)
+    int weight,
+    String courier,
+  ) async {
+    // Kirim request POST untuk kalkulasi ongkir internasional
+    // Endpoint disesuaikan dengan cURL: calculate/international-cost
+    final response = await _apiServices.postApiResponse(
+      'calculate/international-cost',
+      {
+        "origin": origin,
+        "destination": destination, // ID Negara
+        "weight": weight.toString(),
+        "courier": courier,
+        // "price": "lowest" // Opsional, bisa ditambahkan jika perlu sorting
+      },
+    );
+
+    // Validasi response meta
+    final meta = response['meta'];
+    if (meta == null || meta['status'] != 'success') {
+      throw Exception("API Error: ${meta?['message'] ?? 'Unknown error'}");
+    }
+
+    // Parse data biaya pengiriman
+    final data = response['data'];
+    if (data is! List) return [];
+
+    // Mapping ke model Costs
+    // Pastikan model Costs Anda fleksibel menangani field extra (seperti currency) jika ada
+    return data.map((e) => InternationalCost.fromJson(e)).toList();
+  }
 
   // Mengambil daftar provinsi dari API
   Future<List<Province>> fetchProvinceList() async {
@@ -72,5 +105,30 @@ class HomeRepository {
     if (data is! List) return [];
 
     return data.map((e) => Costs.fromJson(e)).toList();
+  }
+  // Mengambil daftar Negara (International Destination)
+  Future<List<Country>> fetchCountryList({String? keyword}) async {
+    // Base Endpoint
+    String url = 'destination/international-destination' '?';
+
+    // Jika ada keyword pencarian, tambahkan query param ?search=...
+    if (keyword != null && keyword.isNotEmpty) {
+      url += 'search=$keyword'; 
+      // Catatan: Jika ingin limit hasil, bisa tambah '&limit=...' sesuai docs
+    }
+
+    final response = await _apiServices.getApiResponse(url);
+
+    // Validasi response meta
+    final meta = response['meta'];
+    if (meta == null || meta['status'] != 'success') {
+       throw Exception("API Error: ${meta?['message'] ?? 'Gagal memuat negara'}");
+    }
+
+    final data = response['data'];
+    
+    if (data is! List) return [];
+
+    return data.map((e) => Country.fromJson(e)).toList();
   }
 }

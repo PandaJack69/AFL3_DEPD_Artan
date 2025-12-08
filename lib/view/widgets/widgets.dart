@@ -3,4 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:depd_mvvm_2025/model/model.dart';
 
 part 'card_cost.dart';
+part 'card_cost_i.dart';
+
 part 'bottom_sheets_cost.dart';
+part 'bottom_sheets_cost_i.dart';
