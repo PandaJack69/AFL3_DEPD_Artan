@@ -83,7 +83,14 @@ class _HomePageState extends State<HomePage> {
           child: Column(
             children: [
               // Card untuk form input data pengiriman
-              Container(child: Text("Form Pengiriman Domestik")),
+              Container(
+                margin: const EdgeInsets.only(bottom: 8),
+                child: const Text(
+                  "Form Pengiriman Domestik",
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                ),
+              ),
+              // Container(child: Text("Form Pengiriman Domestik")),
               Card(
                 color: Colors.white,
                 elevation: 2,
@@ -92,41 +99,50 @@ class _HomePageState extends State<HomePage> {
                   child: Column(
                     children: [
                       // Section pilihan kurir dan berat barang
-                      Row(
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // Dropdown pilihan kurir
                           Text(
                             "Form Pengiriman",
-                            
-                          ),
-                          Expanded(
-                            child: DropdownButton<String>(
-                              isExpanded: true,
-                              value: selectedCourier,
-                              // Membuat daftar item dropdown dari opsi kurir yang tersedia
-                              items: courierOptions
-                                  .map(
-                                    (c) => DropdownMenuItem(
-                                      value: c,
-                                      child: Text(c.toUpperCase()),
-                                    ),
-                                  )
-                                  .toList(),
-                              // Mengubah nilai selectedCourier saat user memilih opsi baru
-                              onChanged: (v) =>
-                                  setState(() => selectedCourier = v ?? "jne"),
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
                             ),
                           ),
-                          const SizedBox(width: 16),
-                          // Input berat barang dalam gram
-                          Expanded(
-                            child: TextField(
-                              controller: weightController,
-                              keyboardType: TextInputType.number,
-                              decoration: const InputDecoration(
-                                labelText: 'Berat (gr)',
+                          const SizedBox(height: 8),
+                          Row(
+                            children: [
+                              // Dropdown pilihan kurir
+                              Expanded(
+                                child: DropdownButton<String>(
+                                  isExpanded: true,
+                                  value: selectedCourier,
+                                  // Membuat daftar item dropdown dari opsi kurir yang tersedia
+                                  items: courierOptions
+                                      .map(
+                                        (c) => DropdownMenuItem(
+                                          value: c,
+                                          child: Text(c.toUpperCase()),
+                                        ),
+                                      )
+                                      .toList(),
+                                  // Mengubah nilai selectedCourier saat user memilih opsi baru
+                                  onChanged: (v) =>
+                                      setState(() => selectedCourier = v ?? "jne"),
+                                ),
                               ),
-                            ),
+                              const SizedBox(width: 16),
+                              // Input berat barang dalam gram
+                              Expanded(
+                                child: TextField(
+                                  controller: weightController,
+                                  keyboardType: TextInputType.number,
+                                  decoration: const InputDecoration(
+                                    labelText: 'Berat (gr)',
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),

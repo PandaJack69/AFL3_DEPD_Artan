@@ -37,7 +37,7 @@ final GoRouter router = GoRouter(
             GoRoute(
               path: '/profile',
               builder: (context, state) => const Scaffold(
-                body: Center(child: Text("Halaman Profile User")),
+                body: Center(child: Text("Kevin Artan - AFL 3 DEPD")),
               ),
             ),
           ],

@@ -91,14 +91,16 @@ class _InternationalPageState extends State<InternationalPage> {
           padding: const EdgeInsets.all(8.0),
           child: Column(
             children: [
+              // Header like HomePage
               Container(
-                margin: const EdgeInsets.only(bottom: 8, top: 8),
+                margin: const EdgeInsets.only(bottom: 8),
                 child: const Text(
-                  "Cek Ongkir Luar Negeri",
+                  "Form Pengiriman Internasional",
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                 ),
               ),
-
+              
+              // Main Form Card (like HomePage)
               Card(
                 color: Colors.white,
                 elevation: 2,
@@ -106,192 +108,343 @@ class _InternationalPageState extends State<InternationalPage> {
                   padding: const EdgeInsets.all(16.0),
                   child: Column(
                     children: [
-                      // 1. Kurir & Berat (Tetap)
-                      Row(
+                      // Kurir dan Berat section (similar to HomePage layout)
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const Text("Kurir", style: TextStyle(fontSize: 12, color: Colors.grey)),
-                                DropdownButton<String>(
-                                  isExpanded: true,
-                                  value: selectedCourier,
-                                  items: courierOptions.map((c) => DropdownMenuItem(value: c, child: Text(c.toUpperCase()))).toList(),
-                                  onChanged: (v) => setState(() => selectedCourier = v ?? "pos"),
-                                ),
-                              ],
+                          Text(
+                            "Form Pengiriman Internasional",
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
                             ),
                           ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: TextField(
-                              controller: weightController,
-                              keyboardType: TextInputType.number,
-                              decoration: const InputDecoration(labelText: 'Berat (gr)'),
-                            ),
+                          const SizedBox(height: 8),
+                          Row(
+                            children: [
+                              // Dropdown kurir
+                              Expanded(
+                                child: DropdownButton<String>(
+                                  isExpanded: true,
+                                  value: selectedCourier,
+                                  items: courierOptions
+                                      .map(
+                                        (c) => DropdownMenuItem(
+                                          value: c,
+                                          child: Text(c.toUpperCase()),
+                                        ),
+                                      )
+                                      .toList(),
+                                  onChanged: (v) => setState(() => selectedCourier = v ?? "pos"),
+                                ),
+                              ),
+                              const SizedBox(width: 16),
+                              // Input berat
+                              Expanded(
+                                child: TextField(
+                                  controller: weightController,
+                                  keyboardType: TextInputType.number,
+                                  decoration: const InputDecoration(
+                                    labelText: 'Berat (gr)',
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
+                      
                       const SizedBox(height: 24),
-
-                      // 2. ORIGIN (Tetap)
+                      
+                      // Origin section (similar to HomePage)
                       const Align(
                         alignment: Alignment.centerLeft,
-                        child: Text("Asal (Indonesia)", style: TextStyle(fontWeight: FontWeight.bold)),
+                        child: Text(
+                          "Origin (Indonesia)",
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
                       ),
                       Row(
                         children: [
+                          // Dropdown provinsi asal
                           Expanded(
                             child: Consumer<HomeViewModel>(
                               builder: (context, vm, _) {
+                                if (vm.provinceList.status == Status.loading) {
+                                  return const SizedBox(
+                                    height: 40,
+                                    child: Center(
+                                      child: CircularProgressIndicator(
+                                        color: Colors.black,
+                                      ),
+                                    ),
+                                  );
+                                }
+                                if (vm.provinceList.status == Status.error) {
+                                  return Text(
+                                    vm.provinceList.message ?? 'Error',
+                                    style: const TextStyle(
+                                      color: Colors.red,
+                                      fontSize: 12,
+                                    ),
+                                  );
+                                }
+
                                 final provinces = vm.provinceList.data ?? [];
+                                if (provinces.isEmpty) {
+                                  return const Text('Tidak ada provinsi');
+                                }
+
                                 return DropdownButton<int>(
                                   isExpanded: true,
                                   value: selectedProvinceOriginId,
-                                  hint: const Text('Provinsi'),
-                                  items: provinces.map((p) => DropdownMenuItem(value: p.id, child: Text(p.name ?? ''))).toList(),
+                                  hint: const Text('Pilih provinsi'),
+                                  items: provinces
+                                      .map(
+                                        (p) => DropdownMenuItem<int>(
+                                          value: p.id,
+                                          child: Text(p.name ?? ''),
+                                        ),
+                                      )
+                                      .toList(),
                                   onChanged: (newId) {
                                     setState(() {
                                       selectedProvinceOriginId = newId;
                                       selectedCityOriginId = null;
                                     });
-                                    if (newId != null) vm.getCityOriginList(newId);
+                                    if (newId != null) {
+                                      vm.getCityOriginList(newId);
+                                    }
                                   },
                                 );
                               },
                             ),
                           ),
                           const SizedBox(width: 16),
+                          // Dropdown kota asal
                           Expanded(
                             child: Consumer<HomeViewModel>(
                               builder: (context, vm, _) {
-                                final cities = vm.cityOriginList.data ?? [];
-                                final validValue = cities.any((c) => c.id == selectedCityOriginId) ? selectedCityOriginId : null;
-                                return DropdownButton<int>(
-                                  isExpanded: true,
-                                  value: validValue,
-                                  hint: const Text('Kota'),
-                                  items: cities.map((c) => DropdownMenuItem(value: c.id, child: Text(c.name ?? ''))).toList(),
-                                  onChanged: (newId) => setState(() => selectedCityOriginId = newId),
-                                );
+                                if (vm.cityOriginList.status == Status.notStarted) {
+                                  return const Text(
+                                    'Pilih provinsi dulu',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: Colors.grey,
+                                    ),
+                                  );
+                                }
+
+                                if (vm.cityOriginList.status == Status.loading) {
+                                  return const SizedBox(
+                                    height: 40,
+                                    child: Center(
+                                      child: CircularProgressIndicator(
+                                        color: Colors.black,
+                                      ),
+                                    ),
+                                  );
+                                }
+
+                                if (vm.cityOriginList.status == Status.error) {
+                                  return Text(
+                                    vm.cityOriginList.message ?? 'Error',
+                                    style: const TextStyle(color: Colors.red),
+                                  );
+                                }
+
+                                if (vm.cityOriginList.status == Status.completed) {
+                                  final cities = vm.cityOriginList.data ?? [];
+
+                                  if (cities.isEmpty) {
+                                    return const Text(
+                                      'Tidak ada kota',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: Colors.grey,
+                                      ),
+                                    );
+                                  }
+
+                                  final validIds = cities.map((c) => c.id).toSet();
+                                  final validValue = validIds.contains(selectedCityOriginId)
+                                      ? selectedCityOriginId
+                                      : null;
+
+                                  return DropdownButton<int>(
+                                    isExpanded: true,
+                                    value: validValue,
+                                    hint: const Text('Pilih kota'),
+                                    items: cities
+                                        .map(
+                                          (c) => DropdownMenuItem<int>(
+                                            value: c.id,
+                                            child: Text(c.name ?? ''),
+                                          ),
+                                        )
+                                        .toList(),
+                                    onChanged: (newId) {
+                                      setState(() {
+                                        selectedCityOriginId = newId;
+                                      });
+                                    },
+                                  );
+                                }
+
+                                return const SizedBox.shrink();
                               },
                             ),
                           ),
                         ],
                       ),
+                      
                       const SizedBox(height: 24),
-
-                      // 3. DESTINATION (MODIFIKASI UTAMA DISINI)
+                      
+                      // Destination section (similar to HomePage but for country)
                       const Align(
                         alignment: Alignment.centerLeft,
-                        child: Text("Tujuan (Luar Negeri)", style: TextStyle(fontWeight: FontWeight.bold)),
+                        child: Text(
+                          "Destination (Luar Negeri)",
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
                       ),
                       const SizedBox(height: 8),
                       
-                      // Widget Tampilan Input Search
+                      // Country selection (modified to match HomePage style)
                       InkWell(
-                        onTap: _openCountrySearch, // Buka Search Delegate
+                        onTap: _openCountrySearch,
                         child: Container(
                           width: double.infinity,
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                           decoration: BoxDecoration(
-                            border: Border.all(color: Colors.grey),
+                            border: Border.all(color: Colors.grey[400]!),
                             borderRadius: BorderRadius.circular(4),
                           ),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(
-                                // Tampilkan nama negara jika sudah dipilih, jika belum tampilkan hint
-                                selectedCountryName ?? "Pilih Negara Tujuan", 
-                                style: TextStyle(
-                                  color: selectedCountryName != null ? Colors.black : Colors.grey[600],
-                                  fontSize: 16,
+                              Expanded(
+                                child: Text(
+                                  selectedCountryName ?? "Pilih Negara Tujuan",
+                                  style: TextStyle(
+                                    color: selectedCountryName != null 
+                                        ? Colors.black 
+                                        : Colors.grey[600],
+                                    fontSize: 14,
+                                  ),
                                 ),
                               ),
-                              const Icon(Icons.search, color: Colors.grey),
+                              Icon(
+                                Icons.arrow_drop_down,
+                                color: Colors.grey[600],
+                              ),
                             ],
                           ),
                         ),
                       ),
-
-                      const SizedBox(height: 16),
-
-                      // 4. TOMBOL HITUNG
+                      
+                      const SizedBox(height: 12),
+                      
+                      // Tombol Hitung (same style as HomePage)
                       SizedBox(
                         width: double.infinity,
                         child: ElevatedButton(
                           onPressed: () {
-                            // Validasi Input
+                            // Validasi semua field sudah terisi
                             if (selectedCityOriginId != null &&
-                                selectedCountryId != null && 
-                                weightController.text.isNotEmpty) {
-                              
-                              final weight = int.tryParse(weightController.text) ?? 0;
-
+                                selectedCountryId != null &&
+                                weightController.text.isNotEmpty &&
+                                selectedCourier.isNotEmpty) {
+                              final weight =
+                                  int.tryParse(weightController.text) ?? 0;
+                              // Validasi berat harus lebih dari 0
+                              if (weight <= 0) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text('Berat harus lebih dari 0'),
+                                    backgroundColor: Colors.redAccent,
+                                  ),
+                                );
+                                return;
+                              }
+                              // Panggil API untuk cek ongkir internasional
                               homeViewModel.checkInternationalShipmentCost(
                                 selectedCityOriginId.toString(),
-                                selectedCountryId!, 
+                                selectedCountryId!,
                                 weight,
                                 selectedCourier,
                               );
-                              
-                              // Tutup keyboard
-                              FocusScope.of(context).unfocus();
-                              
                             } else {
+                              // Tampilkan pesan error jika ada field yang kosong
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text("Mohon lengkapi semua data!")),
+                                const SnackBar(
+                                  content: Text('Lengkapi semua field!'),
+                                  backgroundColor: Colors.redAccent,
+                                ),
                               );
                             }
                           },
-                          child: const Text("Cek Ongkir Internasional", style: TextStyle(color: Colors.white)),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.blue,
+                            padding: const EdgeInsets.all(16),
+                          ),
+                          child: const Text(
+                            "Hitung Ongkir Internasional",
+                            style: TextStyle(color: Colors.white),
+                          ),
                         ),
                       ),
                     ],
                   ),
                 ),
               ),
-
+              
               const SizedBox(height: 16),
-
-              // --- HASIL ONGKIR (Tetap) ---
+              
+              // Results Card (same style as HomePage)
               Card(
                 color: Colors.blue[50],
                 elevation: 2,
                 child: Consumer<HomeViewModel>(
                   builder: (context, vm, _) {
+                    // Tampilkan hasil sesuai status dari API
                     switch (vm.internationalCostList.status) {
                       case Status.loading:
                         return const Padding(
                           padding: EdgeInsets.all(16.0),
-                          child: Center(child: CircularProgressIndicator()),
+                          child: Center(
+                            child: CircularProgressIndicator(
+                              color: Colors.black,
+                            ),
+                          ),
                         );
                       case Status.error:
                         return Padding(
                           padding: const EdgeInsets.all(16.0),
                           child: Center(
                             child: Text(
-                              vm.internationalCostList.message ?? 'Terjadi Kesalahan',
+                              vm.internationalCostList.message ?? 'Error',
                               style: const TextStyle(color: Colors.red),
                             ),
                           ),
                         );
                       case Status.completed:
-                        final costs = vm.internationalCostList.data ?? [];
-                        if (costs.isEmpty) {
+                        if (vm.internationalCostList.data == null ||
+                            vm.internationalCostList.data!.isEmpty) {
                           return const Padding(
                             padding: EdgeInsets.all(16.0),
-                            child: Center(child: Text("Tidak ada data ongkir tersedia.")),
+                            child: Center(
+                              child: Text("Tidak ada data ongkir."),
+                            ),
                           );
                         }
+                        // Tampilkan list ongkir dalam bentuk card
                         return ListView.builder(
                           shrinkWrap: true,
                           physics: const NeverScrollableScrollPhysics(),
-                          itemCount: costs.length,
+                          itemCount: vm.internationalCostList.data?.length ?? 0,
                           itemBuilder: (context, index) {
-                            final costData = costs[index];
+                            final costData = vm.internationalCostList.data!.elementAt(index);
                             return InkWell(
                               onTap: () => _showDetailBottomSheet(context, costData),
                               child: CardCostI(costData),
@@ -299,7 +452,15 @@ class _InternationalPageState extends State<InternationalPage> {
                           },
                         );
                       default:
-                        return const SizedBox.shrink();
+                        return const Padding(
+                          padding: EdgeInsets.all(16.0),
+                          child: Center(
+                            child: Text(
+                              "Pilih kota, negara, dan klik Hitung Ongkir terlebih dulu.",
+                              style: TextStyle(color: Colors.black),
+                            ),
+                          ),
+                        );
                     }
                   },
                 ),
@@ -307,16 +468,19 @@ class _InternationalPageState extends State<InternationalPage> {
             ],
           ),
         ),
-
-        // --- LOADING OVERLAY (Tetap) ---
+        
+        // Overlay loading untuk proses background (same as HomePage)
         Consumer<HomeViewModel>(
           builder: (context, vm, _) {
             if (vm.isLoading) {
               return Container(
-                color: Colors.black54,
-                child: const Center(child: CircularProgressIndicator(color: Colors.white)),
+                color: Colors.black,
+                child: const Center(
+                  child: CircularProgressIndicator(color: Colors.white),
+                ),
               );
             }
+
             return const SizedBox.shrink();
           },
         ),
